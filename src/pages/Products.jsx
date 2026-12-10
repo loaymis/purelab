@@ -53,7 +53,7 @@ function RestockCard({ product, stock, expiry, form, setForm }) {
           <div className="text-xs font-semibold text-accent">{t('This barcode already exists')}</div>
           <div className="text-lg font-bold leading-tight text-ink">{product.name}</div>
           <div className="mt-1 text-sm text-muted">
-            {t('In stock: {n}', { n: number(stock) })}{expiry ? ` · ${t('Expiry')} ${date(expiry)}` : ''} · {money(product.price)}
+            {t('In stock: {n}', { n: number(stock) })}{expiry ? ` · ${t('Expiry')} ${date(expiry)}` : ''}{Number(product.price) > 0 ? ` · ${money(product.price)}` : ''}
           </div>
         </div>
       </div>
@@ -428,7 +428,7 @@ export default function Products() {
                       <td className="table-td"><div className="font-semibold">{p.name}</div><div className="text-xs text-muted">{p.brand} · {t(p.category)}</div></td>
                       <td className="table-td font-mono text-xs" dir="ltr">{p.barcode || '—'}</td>
                       <td className="table-td">{expiryText(p)}</td>
-                      <td className="table-td text-end tabular-nums">{money(p.price)}</td>
+                      <td className="table-td text-end tabular-nums">{Number(p.price) > 0 ? money(p.price) : <span className="font-semibold text-amber-600">{t('No price yet')}</span>}</td>
                       <td className="table-td text-end"><StockButton p={p} /></td>
                       <td className="table-td whitespace-nowrap text-end">
                         <button type="button" className="btn-ghost btn-sm" onClick={() => openEdit(p)} aria-label={t('Edit')}><Icon name="edit" className="h-4 w-4" /></button>
@@ -444,7 +444,7 @@ export default function Products() {
                     <button type="button" className="min-w-0 flex-1 text-start" onClick={() => openEdit(p)}>
                       <div className="font-semibold text-ink">{p.name}</div>
                       <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-muted">
-                        <span className="font-semibold text-ink">{money(p.price)}</span><span>· {t('Exp')} {expiryText(p)}</span>
+                        {Number(p.price) > 0 ? <span className="font-semibold text-ink">{money(p.price)}</span> : <span className="font-semibold text-amber-600">{t('No price yet')}</span>}<span>· {t('Exp')} {expiryText(p)}</span>
                       </div>
                     </button>
                     <StockButton p={p} />

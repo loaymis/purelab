@@ -10,12 +10,12 @@ const T = {
   en: {
     title: 'Price list', updated: 'Prices updated {date}', loading: 'Loading prices…', empty: 'No products are listed yet.',
     error: 'Could not load the price list. Check your internet connection and try again.', retry: 'Try again',
-    note: 'Prices may change without notice.', call: 'Call', whatsapp: 'WhatsApp', products: '{n} products', product: '1 product',
+    note: 'Prices may change without notice.', onRequest: 'Price on request', call: 'Call', whatsapp: 'WhatsApp', products: '{n} products', product: '1 product',
   },
   ar: {
     title: 'قائمة الأسعار', updated: 'آخر تحديث للأسعار {date}', loading: 'جارٍ تحميل الأسعار…', empty: 'لا توجد منتجات في القائمة بعد.',
     error: 'تعذّر تحميل قائمة الأسعار. تحقق من اتصالك بالإنترنت وحاول مجددًا.', retry: 'حاول مجددًا',
-    note: 'الأسعار قابلة للتغيير دون إشعار مسبق.', call: 'اتصال', whatsapp: 'واتساب', products: '{n} منتجات', product: 'منتج واحد',
+    note: 'الأسعار قابلة للتغيير دون إشعار مسبق.', onRequest: 'السعر عند الطلب', call: 'اتصال', whatsapp: 'واتساب', products: '{n} منتجات', product: 'منتج واحد',
   },
 };
 
@@ -125,7 +125,7 @@ function render(state) {
           <div class="pname" dir="ltr" style="text-align:start">${esc(i.name)}</div>
           ${i.nameAr ? `<div class="pname-ar" dir="rtl" style="text-align:start">${esc(i.nameAr)}</div>` : ''}
           ${i.size ? `<span class="size" dir="auto">${esc(i.size)}</span>` : ''}
-          <div class="price">${money(i.price, i.currency || meta.currency)}</div>
+          ${Number(i.price) > 0 ? `<div class="price">${money(i.price, i.currency || meta.currency)}</div>` : `<div class="price on-request">${tr('onRequest')}</div>`}
         </div>
       </article>`).join('')}</div>`;
   }

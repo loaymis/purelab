@@ -116,7 +116,9 @@ export default function ProductGrid({ products, stock, expiry, inCart, onAdd, se
                 </div>
                 <span className="mt-2 line-clamp-2 min-h-[2.5rem] text-sm font-semibold leading-tight text-ink">{p.name}</span>
                 <span className="mt-auto flex items-end justify-between gap-2 pt-2">
-                  <span className="text-base font-bold text-ink">{money(p.price)}</span>
+                  {Number(p.price) > 0
+                    ? <span className="text-base font-bold text-ink">{money(p.price)}</span>
+                    : <span className="text-xs font-bold text-amber-600">{t('Set price')}</span>}
                   <span className={`text-[11px] font-semibold ${left <= 0 ? 'text-rose-600' : left <= (p.reorderLevel || 0) ? 'text-amber-600' : 'text-faint'}`}>
                     {left <= 0 ? t('Out of stock') : t('{n} left', { n: left })}
                   </span>

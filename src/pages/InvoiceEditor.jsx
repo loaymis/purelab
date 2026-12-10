@@ -65,6 +65,7 @@ export default function InvoiceEditor() {
   const removeItem = useCallback((key) => setInv((cur) => ({ ...cur, items: cur.items.filter((i) => i.key !== key) })), []);
 
   const addProduct = useCallback((p, extra = {}) => {
+    if (!(Number(p.price) > 0)) toast(t('{name} has no selling price yet — tap it in the cart to enter the price', { name: p.name }), 'warn');
     setBump((b) => b + 1);
     if (navigator.vibrate) navigator.vibrate(15);
     setInv((cur) => {
@@ -84,7 +85,7 @@ export default function InvoiceEditor() {
         }],
       };
     });
-  }, [settings.defaultTaxRate, expiry]);
+  }, [settings.defaultTaxRate, expiry, toast, t]);
 
   const totals = useMemo(() => (inv ? computeTotals(inv.items, inv, inv.payments) : null), [inv]);
   const cartQty = useMemo(() => {

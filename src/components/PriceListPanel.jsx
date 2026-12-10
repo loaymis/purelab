@@ -19,6 +19,7 @@ export default function PriceListPanel() {
   const [busy, setBusy] = useState(false);
   const member = account.state === 'owner' || account.state === 'staff';
   const listed = (products || []).filter((p) => p.onPriceList);
+  const unpriced = listed.filter((p) => !(Number(p.price) > 0)).length;
   const url = catalogUrl();
 
   const publish = async () => {
@@ -54,7 +55,9 @@ export default function PriceListPanel() {
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3 sm:px-6">
           <div>
             <h2 className="font-semibold text-ink">{t('On the price list')}</h2>
-            <p className="text-xs text-muted">{t('{n} products', { n: listed.length })}</p>
+            <p className="text-xs text-muted">{t('{n} products', { n: listed.length })}
+              {unpriced > 0 && <span className="font-semibold text-amber-600"> · {t('{n} without a selling price (shown as “Price on request”)', { n: unpriced })}</span>}
+            </p>
           </div>
           <button type="button" className="btn-primary btn-sm" disabled={busy || !member} onClick={publish}>
             <Icon name={busy ? 'refresh' : 'upload'} className={`h-4 w-4 ${busy ? 'animate-spin' : ''}`} />{t('Publish now')}
@@ -79,7 +82,9 @@ export default function PriceListPanel() {
                   <div className="truncate font-semibold text-ink">{p.name}</div>
                   <div className="truncate text-xs text-muted">{[p.size, p.nameAr].filter(Boolean).join(' · ') || '—'}</div>
                 </div>
-                <div className="font-bold tabular-nums text-ink">{money(p.price)}</div>
+                {Number(p.price) > 0
+                  ? <div className="font-bold tabular-nums text-ink">{money(p.price)}</div>
+                  : <span className="badge bg-amber-500/15 text-amber-700 dark:text-amber-300">{t('No price yet')}</span>}
               </li>
             ))}
           </ul>

@@ -607,6 +607,11 @@ const ar = {
   'Price list not updated — sign in and use Settings → Price list → Publish now': 'لم تُحدَّث قائمة الأسعار — سجّل الدخول واستخدم الإعدادات ← قائمة الأسعار ← نشر الآن',
   'Price list will update when you are online (Settings → Price list → Publish now)': 'ستُحدَّث قائمة الأسعار عند الاتصال بالإنترنت (الإعدادات ← قائمة الأسعار ← نشر الآن)',
 
+  'No price yet': 'لا يوجد سعر بعد',
+  '{n} without a selling price (shown as “Price on request”)': '{n} بدون سعر بيع (تظهر «السعر عند الطلب»)',
+  'Set price': 'حدّد السعر',
+  '{name} has no selling price yet — tap it in the cart to enter the price': 'لا يوجد سعر بيع لـ {name} بعد — اضغط عليه في السلة لإدخال السعر',
+
   // --------------------------------------------------------- scanner / pair
   Camera: 'الكاميرا',
   Flashlight: 'الفلاش',
