@@ -1,0 +1,49 @@
+:root {
+  --bg: #f4f7f6; --card: #fff; --ink: #0f172a; --muted: #5b6b7a; --line: #e2e8f0;
+  --brand: #156256; --brand-2: #259781; --soft: #e7f5f1;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0b1217; --card: #121c24; --ink: #e8eef3; --muted: #9fb0bf; --line: #24323e; --brand: #5ecdb2; --brand-2: #2fa88d; --soft: #13312b; color-scheme: dark; }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+body { font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", "Geeza Pro", Tahoma, sans-serif; -webkit-font-smoothing: antialiased; }
+.wrap { max-width: 960px; margin: 0 auto; padding: max(16px, env(safe-area-inset-top)) 16px 40px; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.brand img { width: 48px; height: 48px; border-radius: 14px; background: #fff; object-fit: contain; flex: none; }
+.brand .name { font-weight: 800; font-size: 20px; letter-spacing: -.01em; line-height: 1.15; }
+.brand .tag { color: var(--muted); font-size: 12.5px; }
+.lang { display: inline-flex; border: 1px solid var(--line); border-radius: 12px; padding: 3px; background: var(--card); flex: none; }
+.lang button { border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 14px; font-weight: 600; padding: 6px 12px; border-radius: 9px; cursor: pointer; }
+.lang button[aria-pressed="true"] { background: var(--brand); color: #fff; }
+.hero { margin: 28px 0 18px; }
+.hero h1 { margin: 0; font-size: clamp(26px, 6vw, 36px); letter-spacing: -.02em; line-height: 1.1; }
+.hero p { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
+.grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 1px 3px rgb(15 23 42 / .06); }
+.media { background: linear-gradient(160deg, var(--soft), transparent); height: 220px; display: flex; align-items: center; justify-content: center; padding: 16px; overflow: hidden; }
+.media img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 10px; }
+.media svg { height: 100%; width: auto; }
+@media (max-width: 520px) { .media { height: 170px; padding: 12px; } .price { font-size: 26px; } }
+.body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.pname { font-weight: 700; font-size: 17px; line-height: 1.3; }
+.pname-ar { color: var(--muted); font-size: 15px; }
+.size { align-self: flex-start; background: var(--soft); color: var(--brand); font-weight: 700; font-size: 13px; padding: 4px 10px; border-radius: 999px; }
+.price { margin-top: auto; padding-top: 10px; font-size: 30px; font-weight: 800; letter-spacing: -.02em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.price small { display: block; font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: 0; }
+.state { text-align: center; color: var(--muted); padding: 48px 12px; }
+.skeleton { background: var(--card); border: 1px solid var(--line); border-radius: 20px; height: 360px; opacity: .6; animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .3; } }
+footer { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding-top: 16px; }
+.contact { display: flex; gap: 8px; flex-wrap: wrap; }
+.contact a { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: #fff; background: var(--brand-2); padding: 9px 14px; border-radius: 12px; font-weight: 700; }
+.contact a.wa { background: #1fa855; }
+[dir="rtl"] .size { align-self: flex-end; }
+@media print {
+  :root { --bg: #fff; --card: #fff; --ink: #000; --muted: #444; --line: #ccc; --soft: #f1f5f4; }
+  .lang, .contact { display: none !important; }
+  .card { break-inside: avoid; box-shadow: none; }
+  .wrap { padding: 0; }
+}

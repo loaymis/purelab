@@ -16,7 +16,8 @@ const files = [];
   for (const f of fs.readdirSync(dir)) {
     const p = path.join(dir, f);
     if (fs.statSync(p).isDirectory()) walk(p);
-    else if (/\.(jsx?|mjs)$/.test(f) && !p.includes(`${path.sep}i18n${path.sep}`)) files.push(p);
+    // src/catalog (public price list page) carries its own small EN/AR dictionary.
+    else if (/\.(jsx?|mjs)$/.test(f) && !p.includes(`${path.sep}i18n${path.sep}`) && !p.includes(`${path.sep}catalog${path.sep}`)) files.push(p);
   }
 })('src');
 
@@ -42,6 +43,7 @@ const indirect = [
   'Enter a valid email address', 'Choose an image file (PNG, JPG, SVG).', 'Could not read that image.',
   'Paste the firebaseConfig object from the Firebase console', 'Could not read that config — copy the whole firebaseConfig block',
   'Cloud is still connecting — try again in a moment.',
+  'Sign in as the owner or staff to publish the price list',
 ];
 indirect.forEach((k) => keys.add(k));
 

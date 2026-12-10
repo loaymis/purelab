@@ -59,6 +59,9 @@ function subscribe(fn) {
 }
 subscribeSettings(connect); // config changed in Settings → reconnect
 
+/** Current account snapshot outside React (e.g. after saving a product). */
+export const getCloudAccount = () => snapshot;
+
 export function useCloudAccount() {
   return useSyncExternalStore(subscribe, () => snapshot, () => snapshot);
 }

@@ -59,6 +59,28 @@ service cloud.firestore {
       allow delete: if isOwner();
     }
 
+    // ------------------------------------------------------ public price list
+    // A retail price list anyone can open (purelab.onrender.com/catalog.html).
+    // Only the owner / approved staff can publish; it holds no cost, stock or sales data.
+    match /pl_catalog/{id} {
+      allow read: if true;
+      allow create, update: if isStaff()
+        && request.resource.data.keys().hasOnly(['name', 'nameAr', 'size', 'price', 'currency', 'category', 'unit', 'image', 'updated_at'])
+        && request.resource.data.name is string && request.resource.data.name.size() > 0
+        && request.resource.data.price is number
+        && (!('image' in request.resource.data) || request.resource.data.image.size() < 400000)
+        && request.resource.data.updated_at == request.time;
+      allow delete: if isStaff();
+    }
+    match /pl_catalog_meta/{doc} {
+      allow read: if true;
+      allow create, update: if isStaff() && doc == 'info'
+        && request.resource.data.keys().hasOnly(['name', 'tagline', 'logo', 'phone', 'currency', 'updated_at'])
+        && (!('logo' in request.resource.data) || request.resource.data.logo.size() < 400000)
+        && request.resource.data.updated_at == request.time;
+      allow delete: if false;
+    }
+
     // --------------------------------------------------------------------- data
     function validRecord(id) {
       let d = request.resource.data;

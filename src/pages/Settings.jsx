@@ -6,6 +6,7 @@ import {
   Icon, Field, PageHeader, Tabs, Segmented, useToast, useConfirm,
 } from '../components/ui.jsx';
 import CloudPanel from '../components/CloudPanel.jsx';
+import PriceListPanel from '../components/PriceListPanel.jsx';
 import LogoPicker from '../components/LogoPicker.jsx';
 import InstallButton from '../components/InstallButton.jsx';
 import { useSettings, updateSettings } from '../lib/settings.js';
@@ -262,6 +263,7 @@ export default function Settings() {
   const tabs = [
     { id: 'business', label: t('Business'), icon: 'store' },
     { id: 'invoicing', label: t('Invoicing'), icon: 'invoice' },
+    { id: 'pricelist', label: t('Price list'), icon: 'link' },
     { id: 'cloud', label: t('Cloud & Team'), icon: 'cloud' },
     { id: 'devices', label: t('Devices'), icon: 'wifi' },
     { id: 'appearance', label: t('Appearance'), icon: 'sun' },
@@ -274,6 +276,7 @@ export default function Settings() {
       <div key={tab} className="animate-fade-in">
         {tab === 'business' && <BusinessTab />}
         {tab === 'invoicing' && <InvoicingTab />}
+        {tab === 'pricelist' && <PriceListPanel />}
         {tab === 'cloud' && <CloudPanel />}
         {tab === 'devices' && (isDesktop ? <DesktopHub /> : <MobileHub />)}
         {tab === 'appearance' && <AppearanceTab />}

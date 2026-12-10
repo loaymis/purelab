@@ -4,6 +4,7 @@
  */
 import defaultConfig from '../firebase.config.js';
 import { getSettings } from '../lib/settings.js';
+import { catalogItem, catalogMeta } from '../lib/catalog.js';
 
 let cache = { key: '', promise: null };
 
@@ -130,4 +131,27 @@ export async function refreshVerification(fb) {
   await user.reload();
   await user.getIdToken(true); // new token carries email_verified=true for the rules
   return fb.auth.currentUser.emailVerified;
+}
+
+/* ------------------------------------------------------- public price list */
+
+export async function publishCatalogItem(fb, product, settings) {
+  const { doc, setDoc, serverTimestamp } = fb.fs;
+  await setDoc(doc(fb.db, 'pl_catalog', product.id), { ...catalogItem(product, settings), updated_at: serverTimestamp() });
+}
+
+export async function unpublishCatalogItem(fb, productId) {
+  const { doc, deleteDoc } = fb.fs;
+  await deleteDoc(doc(fb.db, 'pl_catalog', productId));
+}
+
+export async function publishCatalogMeta(fb, settings) {
+  const { doc, setDoc, serverTimestamp } = fb.fs;
+  await setDoc(doc(fb.db, 'pl_catalog_meta', 'info'), { ...catalogMeta(settings), updated_at: serverTimestamp() });
+}
+
+/** Ids currently on the public price list. */
+export async function listCatalogIds(fb) {
+  const { collection, getDocs } = fb.fs;
+  return (await getDocs(collection(fb.db, 'pl_catalog'))).docs.map((d) => d.id);
 }

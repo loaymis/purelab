@@ -93,3 +93,24 @@ test('malformed records are rejected', async () => {
   await assertFails(setDoc(doc(db, 'pl_products/p9'), { ...bad, extra: true }));
   await assertFails(setDoc(doc(db, 'not_a_table/x'), bad));
 });
+
+test('public price list: anyone reads, only staff publish, private data stays private', async () => {
+  await claimOwner();
+  const item = { name: 'NOW Foods Vitamin D3 5000 IU', nameAr: 'فيتامين د3', size: '30 softgels', price: 9.5, currency: 'USD', category: 'Supplement', unit: 'pcs', image: '', updated_at: serverTimestamp() };
+  const anon = env.unauthenticatedContext().firestore();
+  await assertFails(setDoc(doc(anon, 'pl_catalog/p1'), item));
+  await assertFails(setDoc(doc(as(STRANGER), 'pl_catalog/p1'), item));
+  await assertSucceeds(setDoc(doc(as(OWNER), 'pl_catalog/p1'), item));
+  await assertFails(setDoc(doc(as(OWNER), 'pl_catalog/p2'), { ...item, cost: 4 })); // no extra fields (e.g. cost)
+  await assertFails(setDoc(doc(as(OWNER), 'pl_catalog/p3'), { ...item, price: '9.5' }));
+  await assertSucceeds(getDoc(doc(anon, 'pl_catalog/p1')));
+  await assertSucceeds(getDocs(collection(anon, 'pl_catalog')));
+  await assertSucceeds(setDoc(doc(as(OWNER), 'pl_catalog_meta/info'), { name: 'PureLab', tagline: '', logo: '', phone: '+1', currency: 'USD', updated_at: serverTimestamp() }));
+  await assertSucceeds(getDoc(doc(anon, 'pl_catalog_meta/info')));
+  await assertFails(setDoc(doc(as(STRANGER), 'pl_catalog_meta/info'), { name: 'x', updated_at: serverTimestamp() }));
+  await assertSucceeds(deleteDoc(doc(as(OWNER), 'pl_catalog/p1')));
+  // Everything else is still private.
+  await assertSucceeds(setDoc(doc(as(OWNER), 'pl_products/p1'), record('p1', 1)));
+  await assertFails(getDoc(doc(anon, 'pl_products/p1')));
+  await assertFails(getDocs(collection(anon, 'pl_invoices')));
+});

@@ -11,6 +11,8 @@ import {
   Icon, Sheet, Field, PageHeader, EmptyState, ListSkeleton, Fab, Segmented, useToast, useConfirm,
 } from '../components/ui.jsx';
 import BarcodeScanner from '../components/BarcodeScanner.jsx';
+import LogoPicker from '../components/LogoPicker.jsx';
+import { syncCatalogFor, canPublish } from '../lib/catalogSync.js';
 import { useProducts, useStock, useMovements, useExpiry } from '../db/hooks.js';
 import {
   saveProduct, deleteProduct, adjustStock, receiveStock, findProductByCode,
@@ -24,6 +26,7 @@ import { useT } from '../i18n/index.js';
 const EMPTY = {
   name: '', brand: 'PureLab', barcode: '', category: 'Dermo-cosmetic', expiryDate: '',
   price: '', cost: '', unit: 'pcs', description: '',
+  onPriceList: false, nameAr: '', size: '', image: '',
 };
 const numeric = (v) => String(v).replace(/[^0-9.]/g, '');
 const integer = (v) => String(v).replace(/[^0-9]/g, '');
@@ -126,6 +129,12 @@ function ProductForm({ open, product, onClose, stockMap, expiry }) {
         ? form
         : { ...form, sku: form.barcode.trim(), taxRate: settings.defaultTaxRate, reorderLevel: settings.lowStockDefault };
       const saved = await saveProduct(base, { openingStock: product ? 0 : Number(qty) || 0 });
+      // Keep the public price list in step (needs internet + owner/staff sign-in).
+      if (saved.onPriceList || product?.onPriceList) {
+        syncCatalogFor(saved)
+          .then((r) => r === 'skipped' && toast(t('Price list not updated — sign in and use Settings → Price list → Publish now'), 'warn'))
+          .catch(() => toast(t('Price list will update when you are online (Settings → Price list → Publish now)'), 'warn'));
+      }
       if (product) {
         const diff = correctionFor(currentStock, qty === '' ? currentStock : qty);
         if (diff) await adjustStock(saved.id, diff, 'adjustment', t('Edited in product form'));
@@ -174,6 +183,29 @@ function ProductForm({ open, product, onClose, stockMap, expiry }) {
             <Field label={t('Description / usage notes')} className="sm:col-span-2">
               <textarea className="input" rows={2} value={form.description} onChange={set('description')} />
             </Field>
+
+            {/* Public price list (catalog.html) */}
+            <div className="space-y-4 rounded-2xl border border-line p-4 sm:col-span-2">
+              <label className="flex cursor-pointer items-start gap-3">
+                <input type="checkbox" className="mt-1 h-5 w-5 accent-brand-600" checked={!!form.onPriceList}
+                  onChange={(e) => setForm({ ...form, onPriceList: e.target.checked })} />
+                <span>
+                  <span className="block font-semibold text-ink">{t('Show on public price list')}</span>
+                  <span className="block text-xs text-muted">{t('The price list link you send to stores shows the name, size, price and photo — never cost or stock.')}</span>
+                </span>
+              </label>
+              {form.onPriceList && (
+                <div className="grid gap-4 sm:grid-cols-2 animate-fade-in">
+                  <Field label={t('Name in Arabic')}><input className="input" dir="rtl" value={form.nameAr} onChange={set('nameAr')} placeholder="فيتامين د3 5000 وحدة" /></Field>
+                  <Field label={t('Size / pack')}><input className="input" value={form.size} onChange={set('size')} placeholder={t('e.g. 30 softgels')} /></Field>
+                  <div className="sm:col-span-2">
+                    <span className="label">{t('Product photo')}</span>
+                    <LogoPicker value={form.image} max={400} onChange={(image) => setForm({ ...form, image })}
+                      uploadLabel={t('Upload photo')} changeLabel={t('Change photo')} hint={t('Optional. Without a photo, the price list shows an illustration.')} />
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         )}
       </form>
@@ -330,6 +362,7 @@ export default function Products() {
   const remove = async (p) => {
     if (!(await confirm({ title: t('Delete product'), message: t('Delete {name}? Existing invoices are not affected.', { name: p.name }), danger: true, confirmLabel: t('Delete') }))) return;
     await deleteProduct(p.id);
+    if (p.onPriceList && canPublish()) syncCatalogFor({ ...p, deleted: 1 }).catch(() => {});
     toast(t('Product deleted'));
   };
 
