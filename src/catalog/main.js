@@ -9,12 +9,12 @@ import config from '../firebase.config.js';
 const T = {
   en: {
     title: 'Price list', updated: 'Prices updated {date}', loading: 'Loading prices…', empty: 'No products are listed yet.',
-    error: 'Could not load the price list. Check your internet connection and try again.', retry: 'Try again',
+    error: 'Could not load the price list. Check your internet connection and try again.', retry: 'Try again', unpublished: 'This price list has not been published yet.',
     note: 'Prices may change without notice.', onRequest: 'Price on request', call: 'Call', whatsapp: 'WhatsApp', products: '{n} products', product: '1 product',
   },
   ar: {
     title: 'قائمة الأسعار', updated: 'آخر تحديث للأسعار {date}', loading: 'جارٍ تحميل الأسعار…', empty: 'لا توجد منتجات في القائمة بعد.',
-    error: 'تعذّر تحميل قائمة الأسعار. تحقق من اتصالك بالإنترنت وحاول مجددًا.', retry: 'حاول مجددًا',
+    error: 'تعذّر تحميل قائمة الأسعار. تحقق من اتصالك بالإنترنت وحاول مجددًا.', retry: 'حاول مجددًا', unpublished: 'لم يتم نشر قائمة الأسعار بعد.',
     note: 'الأسعار قابلة للتغيير دون إشعار مسبق.', onRequest: 'السعر عند الطلب', call: 'اتصال', whatsapp: 'واتساب', products: '{n} منتجات', product: 'منتج واحد',
   },
 };
@@ -53,6 +53,8 @@ async function load() {
   const { url, key } = apiBase();
   const q = (path, extra = '') => `${url}/${path}?${[key, extra].filter(Boolean).join('&')}`;
   const [listRes, metaRes] = await Promise.all([fetch(q('pl_catalog', 'pageSize=300')), fetch(q('pl_catalog_meta/info'))]);
+  // 403/404: the price list was never published (or public access isn't enabled yet).
+  if (listRes.status === 403 || listRes.status === 404) return { items: [], meta: {}, updated: null, unpublished: true };
   if (!listRes.ok) throw new Error(`HTTP ${listRes.status}`);
   const list = await listRes.json();
   const meta = metaRes.ok ? fieldsOf(await metaRes.json()) : {};
@@ -116,7 +118,7 @@ function render(state) {
   } else if (state === 'error') {
     body = `<p class="state">${tr('error')}<br><br><button type="button" id="retry" class="lang"><span style="padding:6px 14px">${tr('retry')}</span></button></p>`;
   } else if (!data.items.length) {
-    body = `<p class="state">${tr('empty')}</p>`;
+    body = `<p class="state">${data.unpublished ? tr('unpublished') : tr('empty')}</p>`;
   } else {
     body = `<div class="grid">${data.items.map((i) => `
       <article class="card">
