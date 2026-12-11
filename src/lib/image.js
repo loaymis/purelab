@@ -21,3 +21,23 @@ export function resizeImage(file, max = 256) {
 }
 
 export const CURRENCIES = ['USD', 'EUR', 'GBP', 'AED', 'SAR', 'QAR', 'KWD', 'BHD', 'OMR', 'JOD', 'EGP', 'IQD', 'LBP', 'TRY', 'MAD', 'DZD', 'TND'];
+
+/** Resize an image given as a data URL (e.g. from the iHerb lookup) to ≤ max px JPEG. */
+export function resizeDataUrl(dataUrl, max = 400) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, max / Math.max(img.width, img.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(img.width * scale));
+      canvas.height = Math.max(1, Math.round(img.height * scale));
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      resolve(canvas.toDataURL('image/jpeg', 0.84));
+    };
+    img.onerror = () => reject(new Error('Could not read that image.'));
+    img.src = dataUrl;
+  });
+}

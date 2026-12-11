@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { Icon, Sheet, Field, EmptyState } from '../ui.jsx';
 import { useT } from '../../i18n/index.js';
 import { money } from '../../lib/format.js';
+import ProductThumb from '../ProductThumb.jsx';
 
 const numeric = (v) => v.replace(/[^0-9.]/g, '');
 
@@ -45,7 +46,8 @@ function LineEditor({ line, onChange, onRemove, onClose }) {
   );
 }
 
-export default function Cart({ items, lineTotals, shortages, stock, onChange, onRemove }) {
+export default function Cart({ items, lineTotals, shortages, stock, onChange, onRemove, products }) {
+  const byId = new Map((products || []).map((p) => [p.id, p]));
   const t = useT();
   const [editing, setEditing] = useState(null);
   const line = items.find((i) => i.key === editing);
@@ -58,6 +60,7 @@ export default function Cart({ items, lineTotals, shortages, stock, onChange, on
       <ul className="divide-y divide-line">
         {items.map((it, idx) => (
           <li key={it.key} className="flex items-center gap-3 py-3">
+            <ProductThumb product={byId.get(it.productId) || { name: it.name }} className="h-11 w-11" />
             <button type="button" className="min-w-0 flex-1 text-start" onClick={() => setEditing(it.key)}>
               <span className="block truncate text-sm font-semibold text-ink">{it.name}</span>
               <span className="block truncate text-xs text-muted">

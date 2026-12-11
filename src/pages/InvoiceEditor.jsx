@@ -44,6 +44,7 @@ export default function InvoiceEditor() {
   const [mobileTab, setMobileTab] = useState('products');
   const [bump, setBump] = useState(0);
   const searchRef = useRef(null);
+  const warnedRef = useRef(new Set());
 
   // Load an existing invoice once.
   useEffect(() => {
@@ -65,7 +66,11 @@ export default function InvoiceEditor() {
   const removeItem = useCallback((key) => setInv((cur) => ({ ...cur, items: cur.items.filter((i) => i.key !== key) })), []);
 
   const addProduct = useCallback((p, extra = {}) => {
-    if (!(Number(p.price) > 0)) toast(t('{name} has no selling price yet — tap it in the cart to enter the price', { name: p.name }), 'warn');
+    // Warn once per product per sale (not on every tap).
+    if (!(Number(p.price) > 0) && !warnedRef.current.has(p.id)) {
+      warnedRef.current.add(p.id);
+      toast(t('{name} has no selling price yet — tap it in the cart to enter the price', { name: p.name }), 'warn');
+    }
     setBump((b) => b + 1);
     if (navigator.vibrate) navigator.vibrate(15);
     setInv((cur) => {
@@ -190,7 +195,7 @@ export default function InvoiceEditor() {
         )}
       </div>
       <div className="max-h-[50vh] overflow-y-auto px-4 lg:max-h-[calc(100vh-22rem)]">
-        <Cart items={inv.items} lineTotals={totals.lineTotals} shortages={shortages} stock={effectiveStock} onChange={updateItem} onRemove={removeItem} />
+        <Cart items={inv.items} lineTotals={totals.lineTotals} shortages={shortages} stock={effectiveStock} onChange={updateItem} onRemove={removeItem} products={products} />
       </div>
       <div className="space-y-1.5 border-t border-line p-4 text-sm">
         {totals.lineDiscounts + totals.invoiceDiscount > 0 && (

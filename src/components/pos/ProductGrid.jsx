@@ -108,13 +108,21 @@ export default function ProductGrid({ products, stock, expiry, inCart, onAdd, se
               <button key={p.id} type="button" onClick={() => onAdd(p, {})}
                 className={`group relative flex flex-col overflow-hidden rounded-2xl border bg-surface p-3 text-start shadow-card transition hover:-translate-y-0.5 hover:shadow-pop active:scale-[.97] ${
                   qty ? 'border-brand-500 ring-2 ring-brand-500/20' : 'border-line'}`}>
-                <div className="flex items-start justify-between gap-2">
-                  <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-sm font-bold text-white ${CAT_TONES[p.category] || CAT_TONES.Other}`}>
-                    {(p.name || '?').replace(/^PureLab\s+/i, '').slice(0, 2).toUpperCase()}
-                  </span>
-                  {qty > 0 && <span className="badge animate-pop bg-brand-600 text-white">×{qty}</span>}
-                </div>
+                {p.image ? (
+                  <div className="relative -mx-3 -mt-3 mb-1 flex h-28 items-center justify-center bg-white p-2">
+                    <img src={p.image} alt="" loading="lazy" className="h-full w-full object-contain" />
+                    {qty > 0 && <span className="badge absolute end-2 top-2 animate-pop bg-brand-600 text-white">×{qty}</span>}
+                  </div>
+                ) : (
+                  <div className="flex items-start justify-between gap-2">
+                    <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-sm font-bold text-white ${CAT_TONES[p.category] || CAT_TONES.Other}`}>
+                      {(p.name || '?').replace(/^PureLab\s+/i, '').slice(0, 2).toUpperCase()}
+                    </span>
+                    {qty > 0 && <span className="badge animate-pop bg-brand-600 text-white">×{qty}</span>}
+                  </div>
+                )}
                 <span className="mt-2 line-clamp-2 min-h-[2.5rem] text-sm font-semibold leading-tight text-ink">{p.name}</span>
+                {p.size && <span className="truncate text-[11px] text-muted">{p.size}</span>}
                 <span className="mt-auto flex items-end justify-between gap-2 pt-2">
                   {Number(p.price) > 0
                     ? <span className="text-base font-bold text-ink">{money(p.price)}</span>
@@ -124,7 +132,7 @@ export default function ProductGrid({ products, stock, expiry, inCart, onAdd, se
                   </span>
                 </span>
                 {(expired || expiring) && (
-                  <span className={`absolute end-2 top-12 rounded-md px-1.5 py-0.5 text-[10px] font-bold ${expired ? 'bg-rose-600 text-white' : 'bg-amber-500/20 text-amber-700 dark:text-amber-300'}`}>
+                  <span className={`absolute ${p.image ? 'start-2 top-2' : 'end-2 top-12'} rounded-md px-1.5 py-0.5 text-[10px] font-bold ${expired ? 'bg-rose-600 text-white' : 'bg-amber-500/20 text-amber-700 dark:text-amber-300'}`}>
                     {expired ? t('Expired') : t('Expiring')}
                   </span>
                 )}

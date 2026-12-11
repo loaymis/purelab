@@ -11,7 +11,9 @@ import {
   Icon, Sheet, Field, PageHeader, EmptyState, ListSkeleton, Fab, Segmented, useToast, useConfirm,
 } from '../components/ui.jsx';
 import BarcodeScanner from '../components/BarcodeScanner.jsx';
-import LogoPicker from '../components/LogoPicker.jsx';
+import PhotoPicker from '../components/PhotoPicker.jsx';
+import ProductThumb from '../components/ProductThumb.jsx';
+import { lookupIherb } from '../lib/lookup.js';
 import { syncCatalogFor, canPublish, setOnPriceList } from '../lib/catalogSync.js';
 import { useProducts, useStock, useMovements, useExpiry } from '../db/hooks.js';
 import {
@@ -80,6 +82,7 @@ function ProductForm({ open, product, onClose, stockMap, expiry }) {
   const [scan, setScan] = useState(false);
   const [existing, setExisting] = useState(null); // product already using this barcode
   const [restock, setRestock] = useState({ expiryDate: '', qty: '' });
+  const [finding, setFinding] = useState(false);
   const currentStock = product ? stockMap.get(product.id) || 0 : 0;
 
   useEffect(() => {
@@ -113,6 +116,32 @@ function ProductForm({ open, product, onClose, stockMap, expiry }) {
   };
 
   const restockMode = !product && existing;
+
+  /** Fill photo, name, size and barcode from iHerb (by barcode or iHerb code). */
+  const findOnline = async () => {
+    const q = (form.barcode || form.sku || '').trim();
+    if (!q) { toast(t('Enter or scan the barcode first'), 'warn'); return; }
+    setFinding(true);
+    try {
+      const found = await lookupIherb(q);
+      if (!found) { toast(t('Not found on iHerb — upload or take a photo'), 'warn'); return; }
+      setForm((f) => ({
+        ...f,
+        image: found.image || f.image,
+        name: f.name.trim() ? f.name : found.name,
+        brand: !f.brand || f.brand === 'PureLab' ? found.brand || f.brand : f.brand,
+        size: f.size || found.size || '',
+        category: f.category === 'Dermo-cosmetic' && /vitamin|mineral|supplement|omega|zinc|magnesium|biotin|capsule|softgel|tablet/i.test(found.name + found.size) ? 'Supplement' : f.category,
+        barcode: /^\d{11,14}$/.test(f.barcode.trim()) ? f.barcode : found.upc || f.barcode,
+        sku: f.sku || found.code || '',
+      }));
+      toast(t('Found: {name}', { name: found.name }));
+    } catch (err) {
+      toast(t('iHerb lookup failed — check your internet and try again'), 'error');
+    } finally {
+      setFinding(false);
+    }
+  };
 
   const submit = async (e) => {
     e.preventDefault();
@@ -163,6 +192,11 @@ function ProductForm({ open, product, onClose, stockMap, expiry }) {
           <RestockCard product={existing} stock={stockMap.get(existing.id) || 0} expiry={expiry.get(existing.id)} form={restock} setForm={setRestock} />
         ) : (
           <div className="grid gap-4 sm:grid-cols-2">
+            <div className="sm:col-span-2">
+              <span className="label">{t('Product photo')}</span>
+              <PhotoPicker value={form.image} onChange={(image) => setForm((f) => ({ ...f, image }))}
+                onFindOnline={form.barcode.trim().length >= 4 || product?.sku ? findOnline : null} finding={finding} />
+            </div>
             {product && existing && (
               <p className="flex items-center gap-2 rounded-xl bg-rose-500/10 px-3 py-2 text-sm text-rose-700 dark:text-rose-300 sm:col-span-2">
                 <Icon name="alert" className="h-4 w-4" />{t('This barcode is already used by {name}', { name: existing.name })}
@@ -173,16 +207,13 @@ function ProductForm({ open, product, onClose, stockMap, expiry }) {
             <Field label={t('Category')}>
               <select className="input" value={form.category} onChange={set('category')}>{CATEGORIES.map((c) => <option key={c} value={c}>{t(c)}</option>)}</select>
             </Field>
-            <Field label={`${t('Selling price')} (${settings.currency})`}><input className="input" inputMode="decimal" required value={form.price} onChange={(e) => setForm({ ...form, price: numeric(e.target.value) })} /></Field>
+            <Field label={`${t('Selling price')} (${settings.currency})`}><input className="input" inputMode="decimal" value={form.price} placeholder={t('Not set yet')} onChange={(e) => setForm({ ...form, price: numeric(e.target.value) })} /></Field>
             <Field label={`${t('Cost price')} (${settings.currency})`}><input className="input" inputMode="decimal" value={form.cost} onChange={(e) => setForm({ ...form, cost: numeric(e.target.value) })} /></Field>
             <Field label={product ? t('Stock on hand') : t('Quantity')} hint={product ? t('Change it to correct the count — the difference is saved in the stock ledger.') : null}>
               <input className="input font-semibold" inputMode="numeric" value={qty} onChange={(e) => setQty(integer(e.target.value))} />
             </Field>
             <Field label={t('Expiry date')}><input type="date" className="input" value={form.expiryDate} onChange={set('expiryDate')} /></Field>
             <Field label={t('Unit')}><input className="input" value={form.unit} onChange={set('unit')} /></Field>
-            <Field label={t('Description / usage notes')} className="sm:col-span-2">
-              <textarea className="input" rows={2} value={form.description} onChange={set('description')} />
-            </Field>
 
             {/* Public price list (catalog.html) */}
             <div className="space-y-4 rounded-2xl border border-line p-4 sm:col-span-2">
@@ -198,11 +229,6 @@ function ProductForm({ open, product, onClose, stockMap, expiry }) {
                 <div className="grid gap-4 sm:grid-cols-2 animate-fade-in">
                   <Field label={t('Name in Arabic')}><input className="input" dir="rtl" value={form.nameAr} onChange={set('nameAr')} placeholder="فيتامين د3 5000 وحدة" /></Field>
                   <Field label={t('Size / pack')}><input className="input" value={form.size} onChange={set('size')} placeholder={t('e.g. 30 softgels')} /></Field>
-                  <div className="sm:col-span-2">
-                    <span className="label">{t('Product photo')}</span>
-                    <LogoPicker value={form.image} max={400} onChange={(image) => setForm({ ...form, image })}
-                      uploadLabel={t('Upload photo')} changeLabel={t('Change photo')} hint={t('Optional. Without a photo, the price list shows an illustration.')} />
-                  </div>
                 </div>
               )}
             </div>
@@ -441,7 +467,7 @@ export default function Products() {
                 <tbody className="divide-y divide-line">
                   {rows.map((p) => (
                     <tr key={p.id} className="transition hover:bg-subtle">
-                      <td className="table-td"><div className="font-semibold">{p.name}</div><div className="text-xs text-muted">{p.brand} · {t(p.category)}</div></td>
+                      <td className="table-td"><div className="flex items-center gap-3"><ProductThumb product={p} /><div><div className="font-semibold">{p.name}</div><div className="text-xs text-muted">{[p.size, p.brand, t(p.category)].filter(Boolean).join(' · ')}</div></div></div></td>
                       <td className="table-td font-mono text-xs" dir="ltr">{p.barcode || '—'}</td>
                       <td className="table-td">{expiryText(p)}</td>
                       <td className="table-td text-end tabular-nums">{Number(p.price) > 0 ? money(p.price) : <span className="font-semibold text-amber-600">{t('No price yet')}</span>}</td>
@@ -457,11 +483,14 @@ export default function Products() {
               <ul className="divide-y divide-line lg:hidden">
                 {rows.map((p) => (
                   <li key={p.id} className="flex items-center gap-3 p-4">
-                    <button type="button" className="min-w-0 flex-1 text-start" onClick={() => openEdit(p)}>
+                    <button type="button" className="flex min-w-0 flex-1 items-center gap-3 text-start" onClick={() => openEdit(p)}>
+                      <ProductThumb product={p} className="h-14 w-14" />
+                      <span className="min-w-0">
                       <div className="font-semibold text-ink">{p.name}</div>
                       <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-muted">
                         {Number(p.price) > 0 ? <span className="font-semibold text-ink">{money(p.price)}</span> : <span className="font-semibold text-amber-600">{t('No price yet')}</span>}<span>· {t('Exp')} {expiryText(p)}</span>
                       </div>
+                      </span>
                     </button>
                     <div className="flex flex-col items-end gap-1.5">
                       <StockButton p={p} />

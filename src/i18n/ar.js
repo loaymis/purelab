@@ -631,6 +631,19 @@ const ar = {
   'Send this link to retail stores. They can enter quantities and send the order back to you as an image or PDF.': 'أرسل هذا الرابط إلى متاجر التجزئة. يمكنهم إدخال الكميات وإرسال الطلب إليك كصورة أو ملف PDF.',
   'Add your phone number in Settings → Business so stores can send orders to your WhatsApp.': 'أضف رقم هاتفك في الإعدادات ← النشاط التجاري ليتمكن المتجر من إرسال الطلبات إلى واتساب.',
 
+  'Choose from existing': 'اختيار من الصور الموجودة',
+  'Choose from existing photos': 'اختيار من الصور الموجودة',
+  'Enter or scan the barcode first': 'أدخل الباركود أو امسحه أولًا',
+  'Find on iHerb': 'البحث في iHerb',
+  'Found: {name}': 'تم العثور على: {name}',
+  'No product photos yet.': 'لا توجد صور منتجات بعد.',
+  'Not found on iHerb — upload or take a photo': 'غير موجود في iHerb — ارفع صورة أو التقطها',
+  'Not set yet': 'لم يُحدَّد بعد',
+  'Search products…': 'ابحث في المنتجات…',
+  'Take photo': 'التقاط صورة',
+  Upload: 'رفع',
+  'iHerb lookup failed — check your internet and try again': 'تعذّر البحث في iHerb — تحقق من الإنترنت وحاول مجددًا',
+
   // --------------------------------------------------------- scanner / pair
   Camera: 'الكاميرا',
   Flashlight: 'الفلاش',

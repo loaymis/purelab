@@ -1,0 +1,8 @@
+{
+  "name": "purelab-lookup",
+  "private": true,
+  "type": "module",
+  "description": "Tiny helper that finds a product's name, size, UPC and photo on iHerb by barcode / iHerb code.",
+  "scripts": { "start": "node lookup.js" },
+  "engines": { "node": ">=20" }
+}
