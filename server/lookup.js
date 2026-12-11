@@ -40,8 +40,13 @@ async function fetchImage(url) {
   return `data:${type.split(';')[0]};base64,${buf.toString('base64')}`;
 }
 
+export class Blocked extends Error {}
+
 export async function lookup(q) {
-  const { text } = await fetchText(`https://www.iherb.com/search?kw=${encodeURIComponent(q)}`);
+  const { status, text } = await fetchText(`https://www.iherb.com/search?kw=${encodeURIComponent(q)}`);
+  const blocked = status === 403 || status === 429 || /cf-chl|challenge-platform|Access denied|Just a moment/i.test(text.slice(0, 20000));
+  console.log(`[lookup] q=${q} iherb=${status} bytes=${text.length}${blocked ? ' BLOCKED' : ''}`);
+  if (blocked && !/og:title/.test(text)) throw new Blocked(`iHerb refused the request (${status})`);
   // iHerb codes redirect straight to the product; barcodes land on a results list.
   let info = parseProductPage(text);
   if (!info || /^search\b/i.test(info.title)) {
@@ -84,10 +89,11 @@ const server = http.createServer(async (req, res) => {
   try {
     const found = await lookup(q);
     const entry = found ? { status: 200, body: found } : { status: 404, body: { error: 'Not found on iHerb' } };
-    cache.set(key, { ...entry, at: Date.now() });
+    if (found) cache.set(key, { ...entry, at: Date.now() }); // only cache successes
     if (cache.size > 500) cache.delete(cache.keys().next().value);
     send(res, entry.status, entry.body, origin);
   } catch (err) {
+    console.log(`[lookup] q=${q} error=${err.message}`);
     send(res, 502, { error: `iHerb lookup failed: ${err.message}` }, origin);
   }
 });
