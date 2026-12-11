@@ -193,9 +193,9 @@ function render(state) {
   app.innerHTML = `<div class="wrap">
     ${header(meta)}
     <section class="hero"><h1>${tr('title')}</h1>
-      ${data?.updated ? `<p>${tr('updated', { date: fmtDate(data.updated) })}${data.items.length ? ` · ${data.items.length === 1 ? tr('product') : tr('products', { n: data.items.length })}` : ''}</p>` : ''}</section>
+      ${data?.items?.length ? `<p>${data.items.length === 1 ? tr('product') : tr('products', { n: data.items.length })}</p>` : ''}</section>
     ${body}
-    <footer><span>${tr('note')}</span>
+    <footer><span></span>
       ${phone ? `<span class="contact"><a class="wa" href="https://wa.me/${esc(phone)}" target="_blank" rel="noopener">${tr('whatsapp')}</a><a href="tel:+${esc(phone)}">${tr('call')}</a></span>` : ''}
     </footer>
   </div>
@@ -472,7 +472,6 @@ async function drawOrder() {
   ctx.fillRect(PAD - 16, fy, W - PAD * 2 + 32, 4);
   text(`${tr('totalItems')}: ${s.count}`, startX, fy + 62, { size: 32, weight: 800 });
   if (s.hasPrices) text(`${tr('total')}: ${money(s.total, s.currency)}`, endX, fy + 62, { size: 36, weight: 800, color: '#156256', align: 'end' });
-  text(tr('note'), startX, fy + 130, { size: 20, color: '#5b6b7a' });
   if (meta.phone) text(rtl ? ltr(meta.phone) : meta.phone, endX, fy + 130, { size: 20, color: '#5b6b7a', align: 'end' });
   return canvas;
 }
