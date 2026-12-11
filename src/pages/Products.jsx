@@ -13,7 +13,7 @@ import {
 import BarcodeScanner from '../components/BarcodeScanner.jsx';
 import PhotoPicker from '../components/PhotoPicker.jsx';
 import ProductThumb from '../components/ProductThumb.jsx';
-import { lookupIherb } from '../lib/lookup.js';
+import { lookupIherb, LookupBlocked } from '../lib/lookup.js';
 import { syncCatalogFor, canPublish, setOnPriceList } from '../lib/catalogSync.js';
 import { useProducts, useStock, useMovements, useExpiry } from '../db/hooks.js';
 import {
@@ -137,7 +137,9 @@ function ProductForm({ open, product, onClose, stockMap, expiry }) {
       }));
       toast(t('Found: {name}', { name: found.name }));
     } catch (err) {
-      toast(t('iHerb lookup failed — check your internet and try again'), 'error');
+      toast(err instanceof LookupBlocked
+        ? t('iHerb blocks lookups from the website. Use “Find on iHerb” in the PureLab desktop app, or choose an existing photo / take a photo.')
+        : t('iHerb lookup failed — check your internet and try again'), 'error');
     } finally {
       setFinding(false);
     }

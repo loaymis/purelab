@@ -635,6 +635,7 @@ const ar = {
   'Choose from existing photos': 'اختيار من الصور الموجودة',
   'Enter or scan the barcode first': 'أدخل الباركود أو امسحه أولًا',
   'Find on iHerb': 'البحث في iHerb',
+  'iHerb blocks lookups from the website. Use “Find on iHerb” in the PureLab desktop app, or choose an existing photo / take a photo.': 'يمنع iHerb البحث من الموقع. استخدم «البحث في iHerb» في تطبيق PureLab على الحاسوب، أو اختر صورة موجودة / التقط صورة.',
   'Found: {name}': 'تم العثور على: {name}',
   'No product photos yet.': 'لا توجد صور منتجات بعد.',
   'Not found on iHerb — upload or take a photo': 'غير موجود في iHerb — ارفع صورة أو التقطها',

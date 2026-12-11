@@ -14,6 +14,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { HubStore } = require('./hub/store');
 const { HubServer } = require('./hub/server');
+const iherb = require('./iherb');
 
 const isDev = !!process.env.VITE_DEV_SERVER_URL;
 const DIST_DIR = path.join(__dirname, '..', 'dist');
@@ -210,6 +211,15 @@ function registerIpc() {
     if (!exportedFiles.has(filePath)) return { opened: false };
     const err = await shell.openPath(filePath);
     return { opened: !err, error: err || null };
+  });
+
+  // Product photo / name lookup on iHerb, made from the user's own internet connection.
+  ipcMain.handle('lookup:iherb', async (_e, q) => {
+    try {
+      return { ok: true, result: await iherb.lookup(String(q || '').trim()) };
+    } catch (err) {
+      return { ok: false, error: err.message, blocked: err instanceof iherb.Blocked };
+    }
   });
 
   ipcMain.handle('backup:save', async (event, { json, fileName }) => {

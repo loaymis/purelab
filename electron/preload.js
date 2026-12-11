@@ -15,4 +15,5 @@ contextBridge.exposeInMainWorld('purelab', {
   print: (opts) => ipcRenderer.invoke('print:direct', opts || {}),
   openFile: (filePath) => ipcRenderer.invoke('file:open', filePath),
   saveBackup: (json, fileName) => ipcRenderer.invoke('backup:save', { json, fileName }),
+  lookupIherb: (q) => ipcRenderer.invoke('lookup:iherb', q),
 });
