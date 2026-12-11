@@ -4,6 +4,7 @@
  * change is simply not published yet — "Publish now" in Settings → Price list catches up.
  */
 import { db } from '../db/db.js';
+import { saveProduct } from '../db/repo.js';
 import { getSettings } from './settings.js';
 import { getCloudAccount } from '../hooks/useCloudAccount.js';
 import {
@@ -41,4 +42,27 @@ export async function publishAllCatalog() {
   for (const id of await listCatalogIds(fb)) if (!keep.has(id)) await unpublishCatalogItem(fb, id);
   await publishCatalogMeta(fb, settings);
   return listed.length;
+}
+
+/**
+ * Put products on (or take them off) the public price list. Saves each product (so the
+ * change syncs to every device) and publishes when possible.
+ * Returns { saved, published } — published is false when offline / not signed in
+ * ("Publish now" in Settings → Price list catches up later).
+ */
+export async function setOnPriceList(productIds, on) {
+  let published = true;
+  let saved = 0;
+  for (const id of productIds) {
+    const p = await db.products.get(id);
+    if (!p || p.deleted || !!p.onPriceList === on) continue;
+    const next = await saveProduct({ ...p, onPriceList: on });
+    saved++;
+    try {
+      if ((await syncCatalogFor(next)) === 'skipped') published = false;
+    } catch {
+      published = false;
+    }
+  }
+  return { saved, published };
 }

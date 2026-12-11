@@ -36,7 +36,7 @@ const indirect = [
   'Paid', 'Partial', 'Unpaid', 'Overdue', 'Draft', 'Void',
   'Cloud', 'Desktop hub', 'waiting',
   'Stock received (purchase)', 'Customer return', 'Count correction (+/−)', 'Damaged', 'Expired / destroyed',
-  'Free sample / promo', 'Opening stock', 'Sale', 'All stock', 'Low / out of stock', 'Expiring soon',
+  'Free sample / promo', 'Opening stock', 'Sale', 'All stock', 'Low / out of stock', 'Expiring soon', 'On price list',
   'Not signed in to the cloud (Settings → Cloud)', 'Verify your email address to use cloud sync (Settings → Cloud)',
   'Cloud has no owner yet — claim ownership in Settings → Cloud', 'Waiting for the owner to approve this account (Settings → Team)',
   'Hub unreachable — check Wi-Fi and that PureLab desktop is running', 'Hub did not respond (timeout)',

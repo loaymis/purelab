@@ -12,7 +12,7 @@ import {
 } from '../components/ui.jsx';
 import BarcodeScanner from '../components/BarcodeScanner.jsx';
 import LogoPicker from '../components/LogoPicker.jsx';
-import { syncCatalogFor, canPublish } from '../lib/catalogSync.js';
+import { syncCatalogFor, canPublish, setOnPriceList } from '../lib/catalogSync.js';
 import { useProducts, useStock, useMovements, useExpiry } from '../db/hooks.js';
 import {
   saveProduct, deleteProduct, adjustStock, receiveStock, findProductByCode,
@@ -352,12 +352,28 @@ export default function Products() {
       const exp = expiry.get(p.id) ?? p.expiryDate;
       if (view === 'low' && s > (p.reorderLevel || 0)) return false;
       if (view === 'expiring' && !(exp && exp <= soon)) return false;
+      if (view === 'pricelist' && !p.onPriceList) return false;
       return !needle || [p.name, p.sku, p.barcode, p.brand].some((v) => String(v || '').toLowerCase().includes(needle));
     });
   }, [products, q, cat, view, stock, expiry, soon]);
   const stockValue = useMemo(() => (products || []).reduce((s, p) => s + Math.max(0, stock.get(p.id) || 0) * (Number(p.cost) || 0), 0), [products, stock]);
 
   const openNew = () => { setEditing(null); setFormOpen(true); };
+  /** One-tap add / remove from the public price list. */
+  const toggleList = async (p) => {
+    const on = !p.onPriceList;
+    const r = await setOnPriceList([p.id], on);
+    if (on) toast(r.published ? t('Added to the price list') : t('Added to the price list — publish it when you are online'), r.published ? 'success' : 'warn');
+    else toast(t('Removed from the price list'));
+  };
+  /** Price-list tag: "+ List" to add, "On list" (tap to remove). */
+  const ListTag = ({ p }) => (
+    <button type="button" onClick={() => toggleList(p)} title={p.onPriceList ? t('Remove from the price list') : t('Add to the price list')}
+      className={`inline-flex min-h-[28px] items-center gap-1 rounded-lg px-2 text-[11px] font-bold transition active:scale-95 ${
+        p.onPriceList ? 'bg-brand-500/15 text-accent' : 'border border-dashed border-line text-muted hover:border-brand-500 hover:text-accent'}`}>
+      <Icon name={p.onPriceList ? 'check' : 'plus'} className="h-3 w-3" />{p.onPriceList ? t('On list') : t('List')}
+    </button>
+  );
   const openEdit = (p) => { setEditing(p); setFormOpen(true); };
   const remove = async (p) => {
     if (!(await confirm({ title: t('Delete product'), message: t('Delete {name}? Existing invoices are not affected.', { name: p.name }), danger: true, confirmLabel: t('Delete') }))) return;
@@ -397,7 +413,7 @@ export default function Products() {
           <input className="input ps-9" placeholder={t('Search name or barcode…')} value={q} onChange={(e) => setQ(e.target.value)} />
         </div>
         <div className="-mx-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:px-0">
-          {[['all', 'All stock'], ['low', 'Low / out of stock'], ['expiring', 'Expiring soon']].map(([id, label]) => (
+          {[['all', 'All stock'], ['low', 'Low / out of stock'], ['expiring', 'Expiring soon'], ['pricelist', 'On price list']].map(([id, label]) => (
             <button key={id} type="button" onClick={() => setView(id)} className={`chip ${view === id ? 'chip-active' : ''}`}>{t(label)}</button>
           ))}
           <span className="mx-1 w-px shrink-0 bg-line" />
@@ -429,7 +445,7 @@ export default function Products() {
                       <td className="table-td font-mono text-xs" dir="ltr">{p.barcode || '—'}</td>
                       <td className="table-td">{expiryText(p)}</td>
                       <td className="table-td text-end tabular-nums">{Number(p.price) > 0 ? money(p.price) : <span className="font-semibold text-amber-600">{t('No price yet')}</span>}</td>
-                      <td className="table-td text-end"><StockButton p={p} /></td>
+                      <td className="table-td text-end"><div className="flex items-center justify-end gap-2"><ListTag p={p} /><StockButton p={p} /></div></td>
                       <td className="table-td whitespace-nowrap text-end">
                         <button type="button" className="btn-ghost btn-sm" onClick={() => openEdit(p)} aria-label={t('Edit')}><Icon name="edit" className="h-4 w-4" /></button>
                         <button type="button" className="btn-ghost btn-sm text-rose-600" onClick={() => remove(p)} aria-label={t('Delete')}><Icon name="trash" className="h-4 w-4" /></button>
@@ -447,7 +463,10 @@ export default function Products() {
                         {Number(p.price) > 0 ? <span className="font-semibold text-ink">{money(p.price)}</span> : <span className="font-semibold text-amber-600">{t('No price yet')}</span>}<span>· {t('Exp')} {expiryText(p)}</span>
                       </div>
                     </button>
-                    <StockButton p={p} />
+                    <div className="flex flex-col items-end gap-1.5">
+                      <StockButton p={p} />
+                      <ListTag p={p} />
+                    </div>
                   </li>
                 ))}
               </ul>
