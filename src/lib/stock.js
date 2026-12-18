@@ -53,3 +53,37 @@ export function correctionFor(current, target) {
   if (!Number.isFinite(t)) return 0;
   return Math.round((t - Number(current || 0)) * 1000) / 1000;
 }
+
+/**
+ * Value of the stock on hand.
+ *  cost   = Σ qty × cost price (all products in stock)
+ *  sale   = Σ qty × selling price (only products that have a selling price)
+ *  profit = sale − cost of those same priced products (so unpriced stock doesn't distort it)
+ * @param {Array<{id, price, cost}>} products
+ * @param {Map<string, number>} stock productId -> quantity on hand
+ */
+export function stockValue(products, stock) {
+  const out = { units: 0, products: 0, cost: 0, sale: 0, pricedCost: 0, unpricedUnits: 0, unpricedProducts: 0 };
+  for (const p of products || []) {
+    const qty = Number(stock.get(p.id)) || 0;
+    if (qty <= 0) continue;
+    const cost = qty * (Number(p.cost) || 0);
+    out.units += qty;
+    out.products += 1;
+    out.cost += cost;
+    if (Number(p.price) > 0) {
+      out.sale += qty * Number(p.price);
+      out.pricedCost += cost;
+    } else {
+      out.unpricedUnits += qty;
+      out.unpricedProducts += 1;
+    }
+  }
+  const r2 = (n) => Math.round(n * 100) / 100;
+  out.cost = r2(out.cost);
+  out.sale = r2(out.sale);
+  out.pricedCost = r2(out.pricedCost);
+  out.profit = r2(out.sale - out.pricedCost);
+  out.margin = out.sale > 0 ? Math.round((out.profit / out.sale) * 1000) / 10 : null;
+  return out;
+}

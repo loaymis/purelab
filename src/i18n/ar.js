@@ -645,6 +645,17 @@ const ar = {
   Upload: 'رفع',
   'iHerb lookup failed — check your internet and try again': 'تعذّر البحث في iHerb — تحقق من الإنترنت وحاول مجددًا',
 
+  'Stock value': 'قيمة المخزون',
+  '{units} units · {n} products in stock': '{units} قطعة · {n} منتجات متوفرة',
+  'At cost': 'بسعر التكلفة',
+  'What you paid for it': 'ما دفعته لشرائه',
+  'At selling price': 'بسعر البيع',
+  'If everything priced is sold': 'إذا بيع كل ما له سعر',
+  'Expected profit': 'الربح المتوقع',
+  '{pct}% margin': 'هامش {pct}%',
+  'Set selling prices to see profit': 'حدّد أسعار البيع لرؤية الربح',
+  '{n} products ({units} units) have no selling price yet and are not in the selling value.': '{n} منتجات ({units} قطعة) بدون سعر بيع بعد، ولا تدخل في قيمة البيع.',
+
   // --------------------------------------------------------- scanner / pair
   Camera: 'الكاميرا',
   Flashlight: 'الفلاش',

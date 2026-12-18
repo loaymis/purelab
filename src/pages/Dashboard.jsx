@@ -5,6 +5,7 @@ import { Icon, Segmented, StatusBadge, EmptyState, Skeleton } from '../component
 import { useInvoices, useProducts, useStock, useBalances, useExpiry } from '../db/hooks.js';
 import { paymentStatus } from '../lib/calc.js';
 import { money, moneyCompact, number, date, todayISO, addDaysISO } from '../lib/format.js';
+import { stockValue } from '../lib/stock.js';
 import { PAYMENT_METHODS, useSettings } from '../lib/settings.js';
 import { useT } from '../i18n/index.js';
 import { useCloudAccount } from '../hooks/useCloudAccount.js';
@@ -95,6 +96,42 @@ function SalesChart({ days }) {
   );
 }
 
+/** Total value of the stock on hand: at cost, at selling price, and the expected profit. */
+function StockValueCard({ v }) {
+  const t = useT();
+  const Figure = ({ label, amount, tone = 'text-ink', sub }) => (
+    <div className="min-w-0">
+      <div className="text-xs font-semibold text-muted">{label}</div>
+      <div className={`mt-1 text-xl font-bold leading-tight tabular-nums tracking-tight sm:text-2xl ${tone}`} title={money(amount)}>
+        <span className="sm:hidden">{moneyCompact(amount)}</span><span className="hidden sm:inline">{money(amount)}</span>
+      </div>
+      {sub && <div className="mt-0.5 text-[11px] text-muted sm:text-xs">{sub}</div>}
+    </div>
+  );
+  return (
+    <Link to="/products" className="card block p-4 transition hover:shadow-pop sm:p-5">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <h2 className="flex items-center gap-2 font-semibold text-ink">
+          <span className="rounded-lg bg-brand-500/10 p-1.5 text-accent"><Icon name="box" className="h-4 w-4" /></span>{t('Stock value')}
+        </h2>
+        <span className="text-xs text-muted">{t('{units} units · {n} products in stock', { units: number(v.units), n: v.products })}</span>
+      </div>
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+        <Figure label={t('At cost')} amount={v.cost} sub={t('What you paid for it')} />
+        <Figure label={t('At selling price')} amount={v.sale} sub={t('If everything priced is sold')} />
+        <Figure label={t('Expected profit')} amount={v.profit} tone={v.profit >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600'}
+          sub={v.margin !== null ? t('{pct}% margin', { pct: v.margin }) : t('Set selling prices to see profit')} />
+      </div>
+      {v.unpricedProducts > 0 && (
+        <p className="mt-3 flex items-start gap-2 rounded-xl bg-amber-500/10 px-3 py-2 text-xs text-amber-800 dark:text-amber-200 sm:text-sm">
+          <Icon name="info" className="mt-0.5 h-4 w-4 shrink-0" />
+          {t('{n} products ({units} units) have no selling price yet and are not in the selling value.', { n: v.unpricedProducts, units: number(v.unpricedUnits) })}
+        </p>
+      )}
+    </Link>
+  );
+}
+
 function BarList({ rows, empty }) {
   if (!rows.length) return <p className="py-6 text-center text-sm text-faint">{empty}</p>;
   const max = Math.max(...rows.map((r) => r.value));
@@ -169,6 +206,7 @@ export default function Dashboard() {
       today, total, prevTotal: sum(prev), count: cur.length, prevCount: prev.length,
       avg: cur.length ? total / cur.length : 0, prevAvg: prev.length ? sum(prev) / prev.length : 0,
       days, low, expiring, receivable, overdue, recent: invoices.slice(0, 6),
+      value: stockValue(products, stock),
       top: [...byProduct.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([label, value]) => ({ label, value })),
       mix: [...byMethod.entries()].sort((a, b) => b[1] - a[1]).map(([m, value]) => ({
         label: m === 'credit' ? t('On credit') : t(PAYMENT_METHODS.find((x) => x.id === m)?.label || m), value,
@@ -224,6 +262,8 @@ export default function Dashboard() {
         <Kpi icon="cart" label={t('Average sale')} value={money(data.avg)} compact={moneyCompact(data.avg)} delta={<Delta now={data.avg} before={data.prevAvg} />} sub={periodLabel} />
         <Kpi icon="wallet" label={t('Receivables')} value={money(data.receivable)} compact={moneyCompact(data.receivable)} sub={t('{n} overdue', { n: data.overdue.length })} to="/customers" />
       </div>
+
+      <StockValueCard v={data.value} />
 
       <div className="grid gap-5 lg:grid-cols-3 [&>*]:min-w-0">
         <div className="card min-w-0 p-4 lg:col-span-2">

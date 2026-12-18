@@ -33,3 +33,22 @@ test('stock edit correction', () => {
   assert.equal(correctionFor(7, 7), 0);
   assert.equal(correctionFor(7, ''), -7);
 });
+
+import { stockValue } from '../src/lib/stock.js';
+
+test('stock value at cost and at selling price', () => {
+  const products = [
+    { id: 'a', cost: 6.6, price: 12 }, // 34 in stock
+    { id: 'b', cost: 3.06, price: 0 }, // 24 in stock, no selling price yet
+    { id: 'c', cost: 5, price: 9 }, // sold out
+  ];
+  const v = stockValue(products, new Map([['a', 34], ['b', 24], ['c', 0]]));
+  assert.equal(v.units, 58);
+  assert.equal(v.products, 2);
+  assert.equal(v.cost, 297.84); // 34×6.6 + 24×3.06
+  assert.equal(v.sale, 408); // 34×12 (b has no price)
+  assert.equal(v.profit, 183.6); // 408 − 224.4
+  assert.equal(v.margin, 45);
+  assert.equal(v.unpricedProducts, 1);
+  assert.equal(v.unpricedUnits, 24);
+});
